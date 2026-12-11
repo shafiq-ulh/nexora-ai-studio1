@@ -82,8 +82,8 @@ npm run dev        # http://localhost:3000, chat button above the WhatsApp butto
 - [x] `npm run lint` passes
 - [x] `npm run build` passes (`/api/chat` is a dynamic route)
 - [x] Cleaned up output formatting (see below)
-- [ ] Deploy to Netlify with `GROQ_API_KEY` set in the dashboard
-- [ ] Optional: rate limiting / abuse protection on `/api/chat` (deferred — low traffic)
+- [x] Deployed to Netlify with `GROQ_API_KEY` set (Functions scope) — live chat verified
+- [x] Rate limiting on `/api/chat` (in-memory, per-IP, best-effort)
 - [ ] Optional: fallback model when rate-limited (e.g. `openai/gpt-oss-20b`)
 - [ ] Optional: streaming responses (SSE)
 - [ ] Optional: WhatsApp bot sharing the same Groq logic
@@ -103,6 +103,21 @@ Fix (two layers):
    heading and blockquote markers.
 
 Verified: `MARKDOWN PRESENT: False`, `FANCY UNICODE PRESENT: False`.
+
+## Rate limiting (2026-12-11)
+
+`src/lib/rateLimit.ts` implements a sliding-window limiter keyed by client IP
+(`x-nf-client-connection-ip`, falling back to `x-forwarded-for` / `x-real-ip`).
+`/api/chat` calls it before doing any work; over-limit requests get `429` with a
+`Retry-After` header.
+
+Config: `CHAT_RATE_LIMIT_MAX` (requests per minute per IP, default `10`), window
+60s. Stale buckets are pruned once the map exceeds 5000 keys.
+
+Caveat: on Netlify the state is per serverless instance, so it is best-effort
+(not shared across instances and resets on cold starts). Fine as a basic abuse
+brake; upgrade to Netlify Blobs or Upstash Redis if real distributed limits are
+needed. Verified with limit=2: requests returned `400, 400, 429`.
 
 ## Cost / limits
 

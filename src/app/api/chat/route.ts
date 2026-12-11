@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { chatbotSystemPrompt } from '@/config/chatbotKnowledge';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 type ChatMessage = {
   role: 'user' | 'assistant';
@@ -8,6 +9,8 @@ type ChatMessage = {
 
 const MAX_MESSAGES = 12;
 const MAX_CONTENT_LENGTH = 2000;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX = Number(process.env.CHAT_RATE_LIMIT_MAX) || 10;
 
 const isChatMessage = (value: unknown): value is ChatMessage => {
   if (typeof value !== 'object' || value === null) return false;
@@ -39,6 +42,21 @@ const cleanReply = (text: string): string =>
     .trim();
 
 export async function POST(request: Request) {
+  const rateLimit = checkRateLimit(getClientIp(request), {
+    limit: RATE_LIMIT_MAX,
+    windowMs: RATE_LIMIT_WINDOW_MS,
+  });
+
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: 'Too many messages. Please wait a moment and try again.' },
+      {
+        status: 429,
+        headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) },
+      },
+    );
+  }
+
   let payload: unknown;
 
   try {
