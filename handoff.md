@@ -154,6 +154,37 @@ Local verification (2026-12-11): web chat still 200 after refactor; webhook `GET
 challenge for the right token and `403` otherwise; `POST` returns `401` on a bad signature and
 `200` on a valid one. `npm run lint` and `npm run build` pass (`/api/whatsapp` is dynamic).
 
+Code is committed and pushed (`3f17774`); Netlify deployed it. The webhook is dormant until the
+Meta credentials/env vars below exist.
+
+### Meta setup progress (paused 2026-12-11)
+
+- Old personal Facebook account was scheduled for deletion, so login/OTP was blocked. Decision:
+  keep using the **new** Facebook account (customized professionally) instead of restoring the old.
+- In Meta for Developers: app creation started, use case **"Connect with customers through
+  WhatsApp"** selected, app type **Business**.
+- **Blocker:** creating a Meta Business portfolio fails with
+  `Your Facebook account is too new to create a business account. Try again in an hour.`
+  Next session: verify email + phone, add profile details, then retry the business creation after
+  the cooldown (retry in ~1h, can take up to 24-48h).
+
+### Resume checklist (do these next session)
+
+1. Create Meta Business portfolio for "Nexora AI Studio" (retry after cooldown), then select it in
+   the app-creation flow and finish creating the app.
+2. App dashboard → **Add product → WhatsApp → Set up → API Setup**: copy **Phone number ID** and
+   **Temporary access token**; add your phone under test recipients.
+3. App settings → Basic → copy **App secret**.
+4. Set Netlify env vars (Functions scope) and redeploy:
+   `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`, `META_APP_SECRET`,
+   `WHATSAPP_OWNER_NUMBER`.
+5. Register webhook `https://nexora-ai-studio1.netlify.app/api/whatsapp` with the same verify token,
+   subscribe to `messages`.
+6. Message the bot number from your phone; test "talk to a human" handoff + `release <number>`.
+7. When the real bot number is ready, update `siteConfig.whatsappNumber` so the site buttons point to it.
+
+No Meta credentials were obtained yet (nothing to store). The WhatsApp env vars are still empty.
+
 ## Cost / limits
 
 Groq free tier is **free but rate-limited** (per model: requests/min, requests/day,
@@ -163,10 +194,10 @@ traffic grows.
 
 ## NEXT ACTION
 
-Web chat is live and rate-limited. Next: enable the WhatsApp bot by completing the
-external Meta setup (create app, get token + phone number id, set the WhatsApp env
-vars in Netlify, register the `/api/whatsapp` webhook, subscribe to `messages`),
-then test a real message from a phone. See the "WhatsApp bot + human handoff" section.
+Web chat is live and rate-limited; WhatsApp code is built and deployed but dormant.
+Blocked on Meta: the new Facebook account is "too new" to create a Business portfolio.
+Resume by retrying business creation after the cooldown, then follow the
+"Resume checklist" under "WhatsApp bot + human handoff". No WhatsApp credentials exist yet.
 
 ## Conventions / notes
 
