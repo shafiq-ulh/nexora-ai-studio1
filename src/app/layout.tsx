@@ -4,6 +4,7 @@ import Script from 'next/script';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { WhatsAppButton } from '@/components/WhatsAppButton';
+import { ChatWidget } from '@/components/ChatWidget';
 import { StructuredData } from '@/components/StructuredData';
 import { siteConfig } from '@/config/siteConfig';
 import { Inter, Playfair_Display } from 'next/font/google';
@@ -70,6 +71,7 @@ export default function RootLayout({
         </main>
         <Footer />
         <WhatsAppButton />
+        <ChatWidget />
         {cfToken ? (
           <Script
             src="https://static.cloudflareinsights.com/beacon.min.js"

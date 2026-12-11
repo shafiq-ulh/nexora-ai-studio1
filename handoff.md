@@ -1,0 +1,126 @@
+# Nexora AI Studio — Website Chatbot (Handoff)
+
+Living handoff doc so work can stop and resume on any day. Read this first.
+
+Last updated: 2026-12-11
+
+## Goal
+
+A floating AI chat assistant on the Nexora AI Studio website that answers visitor
+questions about services, pricing, timelines and contact options, then guides them
+to the inquiry form / consultation / WhatsApp.
+
+## Stack
+
+- **Framework:** Next.js 16 (App Router) + React 19 + TypeScript + Tailwind v4
+- **LLM:** Groq (OpenAI-compatible API), model `openai/gpt-oss-120b`
+- **Grounding:** "RAG-lite" — website config injected into the system prompt (no vector DB)
+- **Channel:** Website widget only (WhatsApp bot not built yet)
+
+## Architecture
+
+```
+ChatWidget (client)  →  POST /api/chat (server route)
+                              ↓
+                 Groq API + chatbotSystemPrompt
+                              ↓
+                  cleanReply() → { reply } to widget
+```
+
+## Files added / changed
+
+| File | Purpose |
+|---|---|
+| `src/config/chatbotKnowledge.ts` | Builds system prompt from siteConfig, services, pricing, faq; plain-text formatting rules |
+| `src/app/api/chat/route.ts` | Server route: validates messages, calls Groq, cleans output, returns reply |
+| `src/components/ChatWidget.tsx` | Floating chat UI (launcher + panel + quick suggestions) |
+| `src/app/layout.tsx` | Mounts `<ChatWidget />` next to `<WhatsAppButton />` |
+| `.env.example` | Documents `GROQ_API_KEY` and optional `GROQ_MODEL` |
+| `.env.local` | Local secrets only (gitignored) — contains the real Groq key |
+| `handoff.md` | This file |
+
+## Environment
+
+`.env.local` already exists with a working key:
+
+```
+GROQ_API_KEY=<real key, set locally>
+GROQ_MODEL=openai/gpt-oss-120b
+```
+
+`.env*` is gitignored (only `.env.example` is committed). Never commit the key.
+For Netlify, add `GROQ_API_KEY` under Site settings → Environment variables.
+
+### Model note (important)
+
+The original default `llama-3.3-70b-versatile` returned
+`model_not_found` for this Groq account. The key has access to:
+`openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`, `allam-2-7b`.
+We switched the default to **`openai/gpt-oss-120b`**. If that ever changes, run:
+
+```
+# list models available to the current key
+curl https://api.groq.com/openai/v1/models -H "Authorization: Bearer $GROQ_API_KEY"
+```
+
+## Run
+
+```
+npm install        # if node_modules is missing
+npm run dev        # http://localhost:3000, chat button above the WhatsApp button
+```
+
+## Status
+
+- [x] Knowledge base grounded in site config
+- [x] `/api/chat` route with Groq + error handling
+- [x] Floating chat widget matching the site's dark/gold design
+- [x] Mounted in root layout
+- [x] Env vars documented
+- [x] `GROQ_API_KEY` added to `.env.local`
+- [x] Live reply tested end-to-end (services + pricing answers correct)
+- [x] `npm run lint` passes
+- [x] `npm run build` passes (`/api/chat` is a dynamic route)
+- [x] Cleaned up output formatting (see below)
+- [ ] Deploy to Netlify with `GROQ_API_KEY` set in the dashboard
+- [ ] Optional: rate limiting / abuse protection on `/api/chat` (deferred — low traffic)
+- [ ] Optional: fallback model when rate-limited (e.g. `openai/gpt-oss-20b`)
+- [ ] Optional: streaming responses (SSE)
+- [ ] Optional: WhatsApp bot sharing the same Groq logic
+
+## Formatting fix (2026-12-11)
+
+Problem: replies showed literal Markdown (`**bold**`, `#`, backticks) and fancy
+Unicode punctuation (non-breaking hyphens `‑`, en/em dashes, curly quotes).
+
+Cause: the widget renders plain text, but the model returns Markdown and Unicode.
+
+Fix (two layers):
+1. `chatbotSystemPrompt` now has explicit FORMATTING RULES: plain text only, no
+   Markdown, hyphens for bullets, ASCII punctuation only, no random quotes.
+2. `cleanReply()` in `src/app/api/chat/route.ts` normalizes any reply server-side:
+   converts fancy dashes/quotes/bullets to ASCII, strips `**`, `__`, backticks,
+   heading and blockquote markers.
+
+Verified: `MARKDOWN PRESENT: False`, `FANCY UNICODE PRESENT: False`.
+
+## Cost / limits
+
+Groq free tier is **free but rate-limited** (per model: requests/min, requests/day,
+tokens/min, tokens/day) — not unlimited. Fine for a new, low-traffic site; limits
+are visible in the Groq console. Review for paid tier or a second provider if
+traffic grows.
+
+## NEXT ACTION
+
+Deploy to Netlify and set `GROQ_API_KEY` in the dashboard env vars. Then re-test
+the chat bubble on the live URL. If you want a safety net before marketing, add
+per-IP rate limiting to `/api/chat`.
+
+## Conventions / notes
+
+- Client components need `'use client'`.
+- Keep secrets server-side only — the Groq key is read in the API route, never `NEXT_PUBLIC_`.
+- Design tokens: gold `#C9A96E`, ink `#080B10`, panel `#10151D`, card `#141B24`, cream `#F5F5F2`, muted `#A2A9B3`.
+- The chat launcher sits at `bottom-28 right-8` so it stacks above the WhatsApp button.
+- A dev server was started locally during testing; it is not required to persist.
