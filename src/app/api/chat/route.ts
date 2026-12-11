@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { chatbotSystemPrompt } from '@/config/chatbotKnowledge';
+import { generateAssistantReply } from '@/lib/assistant';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 type ChatMessage = {
@@ -22,24 +22,6 @@ const isChatMessage = (value: unknown): value is ChatMessage => {
     message.content.length <= MAX_CONTENT_LENGTH
   );
 };
-
-const cleanReply = (text: string): string =>
-  text
-    .replace(/[\u2010-\u2015\u2212]/g, '-')
-    .replace(/[\u2018\u2019\u201A\u201B]/g, "'")
-    .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
-    .replace(/\u2022/g, '-')
-    .replace(/\u00A0/g, ' ')
-    .replace(/\u2026/g, '...')
-    .replace(/`{1,3}/g, '')
-    .replace(/\*\*/g, '')
-    .replace(/__/g, '')
-    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
-    .replace(/^\s{0,3}>\s?/gm, '')
-    .replace(/^\s*[*+]\s+/gm, '- ')
-    .replace(/[ \t]+\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
 
 export async function POST(request: Request) {
   const rateLimit = checkRateLimit(getClientIp(request), {
@@ -77,62 +59,28 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'A user message is required.' }, { status: 400 });
   }
 
-  const apiKey = process.env.GROQ_API_KEY;
+  const result = await generateAssistantReply(history);
 
-  if (!apiKey) {
-    console.error('[chat] GROQ_API_KEY is not set.');
-    return NextResponse.json(
-      { error: 'The assistant is not configured yet. Please try WhatsApp or email us.' },
-      { status: 500 },
-    );
-  }
-
-  const model = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
-
-  try {
-    const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.4,
-        max_tokens: 700,
-        messages: [{ role: 'system', content: chatbotSystemPrompt }, ...history],
-      }),
-    });
-
-    if (!groqResponse.ok) {
-      const detail = await groqResponse.text();
-      console.error('[chat] Groq error:', groqResponse.status, detail);
+  if (!result.ok) {
+    if (result.error === 'not_configured') {
       return NextResponse.json(
-        { error: 'The assistant is busy right now. Please try again in a moment.' },
-        { status: 502 },
+        { error: 'The assistant is not configured yet. Please try WhatsApp or email us.' },
+        { status: 500 },
       );
     }
 
-    const data = (await groqResponse.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-
-    const replyRaw = data.choices?.[0]?.message?.content?.trim();
-    const reply = replyRaw ? cleanReply(replyRaw) : undefined;
-
-    if (!reply) {
+    if (result.error === 'exception') {
       return NextResponse.json(
-        { error: 'The assistant could not generate a reply. Please try again.' },
-        { status: 502 },
+        { error: 'Something went wrong. Please try again or contact us on WhatsApp.' },
+        { status: 500 },
       );
     }
 
-    return NextResponse.json({ reply });
-  } catch (error) {
-    console.error('[chat] Unexpected error:', error);
     return NextResponse.json(
-      { error: 'Something went wrong. Please try again or contact us on WhatsApp.' },
-      { status: 500 },
+      { error: 'The assistant is busy right now. Please try again in a moment.' },
+      { status: 502 },
     );
   }
+
+  return NextResponse.json({ reply: result.reply });
 }

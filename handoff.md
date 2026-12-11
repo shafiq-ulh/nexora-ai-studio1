@@ -84,9 +84,11 @@ npm run dev        # http://localhost:3000, chat button above the WhatsApp butto
 - [x] Cleaned up output formatting (see below)
 - [x] Deployed to Netlify with `GROQ_API_KEY` set (Functions scope) — live chat verified
 - [x] Rate limiting on `/api/chat` (in-memory, per-IP, best-effort)
+- [x] Shared assistant logic extracted to `src/lib/assistant.ts` (web + WhatsApp)
+- [x] WhatsApp Cloud API webhook (`/api/whatsapp`) + bot↔human handoff code
+- [ ] WhatsApp: create Meta app, register number, set env vars, configure webhook (external)
 - [ ] Optional: fallback model when rate-limited (e.g. `openai/gpt-oss-20b`)
 - [ ] Optional: streaming responses (SSE)
-- [ ] Optional: WhatsApp bot sharing the same Groq logic
 
 ## Formatting fix (2026-12-11)
 
@@ -98,7 +100,7 @@ Cause: the widget renders plain text, but the model returns Markdown and Unicode
 Fix (two layers):
 1. `chatbotSystemPrompt` now has explicit FORMATTING RULES: plain text only, no
    Markdown, hyphens for bullets, ASCII punctuation only, no random quotes.
-2. `cleanReply()` in `src/app/api/chat/route.ts` normalizes any reply server-side:
+2. `cleanReply()` (now in `src/lib/assistant.ts`) normalizes any reply server-side:
    converts fancy dashes/quotes/bullets to ASCII, strips `**`, `__`, backticks,
    heading and blockquote markers.
 
@@ -119,6 +121,39 @@ Caveat: on Netlify the state is per serverless instance, so it is best-effort
 brake; upgrade to Netlify Blobs or Upstash Redis if real distributed limits are
 needed. Verified with limit=2: requests returned `400, 400, 429`.
 
+## WhatsApp bot + human handoff (2026-12-11)
+
+Chosen stack: direct Meta WhatsApp Cloud API + Netlify Blobs for conversation state.
+
+Files:
+- `src/lib/assistant.ts` — shared Groq call + `cleanReply()`; used by `/api/chat` and `/api/whatsapp`.
+- `src/lib/whatsapp.ts` — signature verification (`META_APP_SECRET`), send text, parse inbound, handoff intent.
+- `src/lib/conversationStore.ts` — per-phone state (`mode`, `history`, dedupe ids) in Netlify Blobs with in-memory fallback.
+- `src/app/api/whatsapp/route.ts` — `GET` webhook verification, `POST` message handler.
+
+Behaviour:
+- Bot replies to inbound WhatsApp text using the same knowledge base, with short history.
+- Customer asks for a human ("agent", "real person", "call me", ...) → mode set to `human`, customer gets an
+  ack, owner gets an alert on `WHATSAPP_OWNER_NUMBER`, bot goes silent for that thread.
+- Owner commands (sent from `WHATSAPP_OWNER_NUMBER` to the bot number):
+  `takeover <number>`, `release <number>`, `status <number>`.
+- Auto-resume to bot after `WHATSAPP_AUTO_RESUME_MINUTES` (default 60) from takeover.
+- Webhook requires a valid `X-Hub-Signature-256` (fails closed if `META_APP_SECRET` missing).
+- Messages are deduped by WhatsApp message id (Meta retries webhooks).
+
+Setup still required (external): create Meta app → add WhatsApp product → get permanent token +
+phone number id → set `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`,
+`META_APP_SECRET`, `WHATSAPP_OWNER_NUMBER` in Netlify → set webhook URL to
+`https://<site>/api/whatsapp` with the verify token → subscribe to `messages` → point
+`siteConfig.whatsappNumber` at the bot number (marketing the bot number, not the personal one).
+
+Note: a Cloud API number generally cannot stay active in the normal WhatsApp app at the same time.
+Use a dedicated number or migrate. No WhatsApp send/webhook test has run yet (no Meta creds).
+
+Local verification (2026-12-11): web chat still 200 after refactor; webhook `GET` returns the
+challenge for the right token and `403` otherwise; `POST` returns `401` on a bad signature and
+`200` on a valid one. `npm run lint` and `npm run build` pass (`/api/whatsapp` is dynamic).
+
 ## Cost / limits
 
 Groq free tier is **free but rate-limited** (per model: requests/min, requests/day,
@@ -128,9 +163,10 @@ traffic grows.
 
 ## NEXT ACTION
 
-Deploy to Netlify and set `GROQ_API_KEY` in the dashboard env vars. Then re-test
-the chat bubble on the live URL. If you want a safety net before marketing, add
-per-IP rate limiting to `/api/chat`.
+Web chat is live and rate-limited. Next: enable the WhatsApp bot by completing the
+external Meta setup (create app, get token + phone number id, set the WhatsApp env
+vars in Netlify, register the `/api/whatsapp` webhook, subscribe to `messages`),
+then test a real message from a phone. See the "WhatsApp bot + human handoff" section.
 
 ## Conventions / notes
 
