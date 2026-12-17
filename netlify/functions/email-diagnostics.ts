@@ -40,7 +40,7 @@ export async function handler(event: { queryStringParameters?: Record<string, st
       const info = await transporter.sendMail({
         from: `"${siteConfig.agencyName}" <${user}>`,
         to: user,
-        subject: 'Nexora SMTP self-test',
+        subject: 'Sylva SMTP self-test',
         text: 'If you received this, the Gmail SMTP auto-responder is configured correctly.',
       });
       result.send = 'ok';

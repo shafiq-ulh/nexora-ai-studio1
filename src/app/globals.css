@@ -118,6 +118,62 @@ h1, h2, h3, .font-serif {
   opacity: 0.035;
 }
 
+/* ---------- Live background ---------- */
+/* A subtle, professional animated backdrop: layered light + slow light glows +
+   a gentle aurora sweep. Kept very low-contrast so it reads as ambient, not busy. */
+
+.live-bg-base {
+  background:
+    radial-gradient(120% 80% at 50% -12%, #131c27 0%, rgba(19, 28, 39, 0) 55%),
+    radial-gradient(100% 60% at 100% 112%, #0f1a24 0%, rgba(15, 26, 36, 0) 60%),
+    linear-gradient(180deg, #070a0e 0%, #0a1017 45%, #06090d 100%);
+}
+
+@keyframes live-drift-a {
+  0%, 100% { transform: translate3d(-5%, -4%, 0) scale(1); }
+  50%      { transform: translate3d(5%, 5%, 0) scale(1.14); }
+}
+@keyframes live-drift-b {
+  0%, 100% { transform: translate3d(4%, 6%, 0) scale(1.06); }
+  50%      { transform: translate3d(-6%, -5%, 0) scale(0.94); }
+}
+@keyframes live-drift-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(-5%, 6%, 0) scale(1.16); }
+}
+@keyframes live-aurora {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.live-bg-orb-a { animation: live-drift-a 28s ease-in-out infinite; will-change: transform; }
+.live-bg-orb-b { animation: live-drift-b 34s ease-in-out infinite; will-change: transform; }
+.live-bg-orb-c { animation: live-drift-c 24s ease-in-out infinite; will-change: transform; }
+
+.live-bg-aurora {
+  background: conic-gradient(
+    from 0deg,
+    rgba(201, 169, 110, 0.0) 0deg,
+    rgba(201, 169, 110, 0.11) 80deg,
+    rgba(142, 170, 173, 0.0) 160deg,
+    rgba(142, 170, 173, 0.09) 240deg,
+    rgba(201, 169, 110, 0.0) 320deg
+  );
+  filter: blur(70px);
+  animation: live-aurora 70s linear infinite;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 68%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 68%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-bg-orb-a,
+  .live-bg-orb-b,
+  .live-bg-orb-c,
+  .live-bg-aurora {
+    animation: none;
+  }
+}
+
 .text-balance {
   text-wrap: balance;
 }

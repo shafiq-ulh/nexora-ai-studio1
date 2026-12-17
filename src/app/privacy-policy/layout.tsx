@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import { createPageMetadata } from '@/config/metadata';
 
 export const metadata = createPageMetadata({
-  title: 'Privacy Policy | Nexora AI Studio',
+  title: 'Privacy Policy | Sylva Intelligence',
   description:
-    'How Nexora AI Studio collects, uses and protects the information you share through our website and forms.',
+    'How Sylva Intelligence collects, uses and protects the information you share through our website and forms.',
   path: '/privacy-policy',
 });
 

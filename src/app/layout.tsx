@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     'website development',
     'custom AI tools',
     'business automation',
-    'Nexora AI Studio',
+    'Sylva Intelligence',
   ],
   alternates: { canonical: '/' },
   robots: { index: true, follow: true },
@@ -58,8 +58,14 @@ export default function RootLayout({
 
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${playfair.variable} font-sans antialiased bg-[#080B10] text-white`}>
-        <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <body className={`${inter.variable} ${playfair.variable} font-sans antialiased bg-transparent text-white`}>
+        <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden live-bg-base">
+          <div className="absolute inset-0 live-bg-aurora" />
+          <div className="absolute inset-0">
+            <div className="absolute top-1/3 -left-24 w-96 h-96 bg-gold/10 blur-[130px] rounded-full animate-floaty" />
+            <div className="absolute bottom-10 -right-24 w-96 h-96 bg-secondary-accent/10 blur-[130px] rounded-full animate-floaty" />
+          </div>
+          <div className="absolute inset-0 noise" />
           <div className="absolute -top-48 left-1/2 h-[46rem] w-[46rem] -translate-x-1/2 rounded-full bg-gold/[0.06] blur-[150px] animate-glow" />
           <div className="absolute -bottom-56 right-0 h-[40rem] w-[40rem] rounded-full bg-secondary-accent/[0.05] blur-[150px]" />
           <div className="absolute inset-0 noise" />

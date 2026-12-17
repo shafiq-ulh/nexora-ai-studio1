@@ -9,9 +9,9 @@ import { createPageMetadata } from '@/config/metadata';
 import { Testimonials } from '@/components/Testimonials';
 
 export const metadata = createPageMetadata({
-  title: 'Projects | Nexora AI Studio',
+  title: 'Projects | Sylva Intelligence',
   description:
-    'Real websites and AI solutions built by Nexora AI Studio for businesses, plus projects coming soon.',
+    'Real websites and AI solutions built by Sylva Intelligence for businesses, plus projects coming soon.',
   path: '/projects',
 });
 
@@ -78,7 +78,7 @@ function ProjectCard({ project }: { project: Project }) {
 
 export default function ProjectsPage() {
   return (
-    <div className="bg-[#080B10]">
+    <div className="bg-transparent">
       <Section className="text-center">
         <Container>
           <p className="text-xs uppercase tracking-[0.3em] text-gold mb-5">Selected Work</p>
@@ -93,7 +93,7 @@ export default function ProjectsPage() {
         </Container>
       </Section>
 
-      <Section className="bg-[#0A0F16] border-y border-white/10">
+      <Section className="bg-transparent border-y border-white/10">
         <Container>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {liveProjects.map((project) => (

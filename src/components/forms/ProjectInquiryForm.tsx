@@ -175,7 +175,7 @@ export default function ProjectInquiryForm() {
             </div>
             <h2 className="text-3xl font-serif mb-4">Request Received</h2>
             <p className="text-[#A2A9B3] mb-8">
-              Thank you for reaching out to Nexora AI Studio. We have received your project inquiry and will review it carefully. Expect a response within 24-48 hours.
+              Thank you for reaching out to Sylva Intelligence. We have received your project inquiry and will review it carefully. Expect a response within 24-48 hours.
             </p>
             <Button variant="primary" href="/" className="w-full">
               Return Home
@@ -489,7 +489,7 @@ export default function ProjectInquiryForm() {
                   <div className="flex items-start gap-3 p-4 bg-white/5 border border-white/10">
                     <input {...register('privacyAccepted')} type="checkbox" className="mt-1 w-4 h-4 accent-gold" />
                     <p className="text-xs text-[#A2A9B3]">
-                      I agree to the <Link href="/privacy-policy" className="text-gold hover:underline">Privacy Policy</Link>. I understand that my information will be used solely for the purpose of discussing my project with Nexora AI Studio.
+                      I agree to the <Link href="/privacy-policy" className="text-gold hover:underline">Privacy Policy</Link>. I understand that my information will be used solely for the purpose of discussing my project with Sylva Intelligence.
                     </p>
                   </div>
                   {errors.privacyAccepted && <p className="text-red-400 text-xs">{errors.privacyAccepted.message}</p>}

@@ -2,13 +2,13 @@ import React from 'react';
 import { Section, Container } from '@/components/ui/Layout';
 
 export const metadata = {
-  title: 'Privacy Policy | Nexora AI Studio',
-  description: 'How Nexora AI Studio collects, uses and protects your information.',
+  title: 'Privacy Policy | Sylva Intelligence',
+  description: 'How Sylva Intelligence collects, uses and protects your information.',
 };
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="bg-[#080B10]">
+    <div className="bg-transparent">
       <Section>
         <Container className="max-w-3xl">
           <p className="text-xs uppercase tracking-[0.3em] text-gold mb-5">Legal</p>
@@ -19,7 +19,7 @@ export default function PrivacyPolicyPage() {
             <div>
               <h2 className="text-xl text-white font-medium mb-3">1. Information Collection</h2>
               <p>
-                Nexora AI Studio collects information that you provide directly to us through our
+                Sylva Intelligence collects information that you provide directly to us through our
                 project inquiry and consultation booking forms. This may include your name, email,
                 business details, and project requirements.
               </p>

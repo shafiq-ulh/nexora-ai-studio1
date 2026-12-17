@@ -12,7 +12,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'Do you work with clients worldwide?',
     answer:
-      'Yes. Nexora is an independent, remote-first studio and works with businesses in any timezone. Communication happens over email, WhatsApp and scheduled calls.',
+      'Yes. Sylva is an independent, remote-first studio and works with businesses in any timezone. Communication happens over email, WhatsApp and scheduled calls.',
   },
   {
     question: 'How much does a website cost?',

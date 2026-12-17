@@ -11,7 +11,7 @@ import { Send, Calendar, Smartphone, Mail, ArrowUpRight } from 'lucide-react';
 
 export default function ContactPage() {
   return (
-    <div className="bg-[#080B10]">
+    <div className="bg-transparent">
       <section className="relative overflow-hidden">
         <div className="absolute inset-0">
           <Image
@@ -43,7 +43,7 @@ export default function ContactPage() {
         </Container>
       </section>
 
-      <Section className="bg-[#0A0F16] border-y border-white/10">
+      <Section className="bg-transparent border-y border-white/10">
         <Container className="grid md:grid-cols-2 gap-6">
           <motion.div
             initial={{ opacity: 0, x: -30 }}
@@ -129,7 +129,7 @@ export default function ContactPage() {
               </div>
               <div>
                 <p className="text-[10px] text-[#A2A9B3] uppercase tracking-[0.2em]">LinkedIn</p>
-                <p className="text-sm">Connect with Nexora</p>
+                <p className="text-sm">Connect with Sylva</p>
               </div>
             </a>
           </div>

@@ -4,13 +4,13 @@ import ConsultationForm from '@/components/forms/ConsultationForm';
 import { images } from '@/config/assets';
 
 export const metadata = {
-  title: 'Book a Consultation | Nexora AI Studio',
+  title: 'Book a Consultation | Sylva Intelligence',
   description: 'Schedule a 1:1 consultation to discuss your business challenges and goals.',
 };
 
 export default function BookConsultationPage() {
   return (
-    <div className="relative bg-[#080B10]">
+    <div className="relative bg-transparent">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <Image
           src={images.cyber}

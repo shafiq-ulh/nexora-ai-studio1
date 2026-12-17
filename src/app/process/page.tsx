@@ -44,14 +44,14 @@ const steps = [
 ];
 
 export const metadata = {
-  title: 'Process | Nexora AI Studio',
+  title: 'Process | Sylva Intelligence',
   description:
     'A clear, practical process from discovery to launch — designed to keep projects focused and transparent.',
 };
 
 export default function ProcessPage() {
   return (
-    <div className="bg-[#080B10]">
+    <div className="bg-transparent">
       <section className="relative overflow-hidden">
         <div className="absolute inset-0">
           <Image
@@ -78,7 +78,7 @@ export default function ProcessPage() {
         </Container>
       </section>
 
-      <Section className="bg-[#0A0F16] border-y border-white/10">
+      <Section className="bg-transparent border-y border-white/10">
         <Container className="max-w-4xl">
           <div className="relative">
             <div className="absolute left-[27px] top-2 bottom-2 w-px bg-gradient-to-b from-gold/60 via-white/10 to-transparent hidden sm:block" />

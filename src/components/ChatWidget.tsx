@@ -94,7 +94,7 @@ export const ChatWidget = () => {
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
             role="dialog"
-            aria-label="Nexora AI Studio chat assistant"
+            aria-label="Sylva Intelligence chat assistant"
             className="fixed z-[60] bottom-8 left-4 right-4 sm:left-auto sm:right-8 sm:w-[380px] h-[68vh] max-h-[560px] flex flex-col overflow-hidden rounded-2xl bg-card border border-white/10 shadow-2xl"
           >
             <div className="flex items-center gap-3 px-4 py-3 border-b border-white/10 bg-panel/80">
@@ -103,7 +103,7 @@ export const ChatWidget = () => {
                 <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-panel bg-emerald-400" />
               </span>
               <div className="flex-1 leading-tight">
-                <p className="text-sm font-medium text-cream">Nexora Assistant</p>
+                <p className="text-sm font-medium text-cream">Sylva Assistant</p>
                 <p className="text-xs text-muted">AI · Typically replies instantly</p>
               </div>
               <button
@@ -190,7 +190,7 @@ export const ChatWidget = () => {
                 </button>
               </div>
               <p className="mt-2 text-center text-[10px] text-muted/70">
-                Powered by Nexora AI Studio
+                Powered by Sylva Intelligence
               </p>
             </form>
           </motion.div>

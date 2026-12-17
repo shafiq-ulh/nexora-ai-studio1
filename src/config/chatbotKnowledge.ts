@@ -22,7 +22,7 @@ const faqText = faqs
   .join('\n\n');
 
 export const supportWhatsAppUrl = `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(
-  "Hello Nexora AI Studio, I'd like to talk about a project.",
+  "Hello Sylva Intelligence, I'd like to talk about a project.",
 )}`;
 
 export const chatbotSystemPrompt = `You are the official AI assistant for ${siteConfig.agencyName}, an independent AI and digital solutions studio. You chat with website visitors and help them understand the studio's services and decide whether to get in touch.

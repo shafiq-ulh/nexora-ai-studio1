@@ -4,13 +4,13 @@ import ProjectInquiryForm from '@/components/forms/ProjectInquiryForm';
 import { images } from '@/config/assets';
 
 export const metadata = {
-  title: 'Project Inquiry | Nexora AI Studio',
+  title: 'Project Inquiry | Sylva Intelligence',
   description: 'Tell us about your project and goals so we can find the right solution.',
 };
 
 export default function InquiryPage() {
   return (
-    <div className="relative bg-[#080B10]">
+    <div className="relative bg-transparent">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <Image
           src={images.circuit}

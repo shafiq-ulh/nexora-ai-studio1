@@ -11,7 +11,7 @@ import { Pricing } from '@/components/Pricing';
 import { FAQ } from '@/components/FAQ';
 
 export const metadata = createPageMetadata({
-  title: 'Services | Nexora AI Studio',
+  title: 'Services | Sylva Intelligence',
   description:
     'Web development, AI chatbots, workflow automation, custom AI tools and consulting for modern businesses.',
   path: '/services',
@@ -19,7 +19,7 @@ export const metadata = createPageMetadata({
 
 export default function ServicesPage() {
   return (
-    <div className="bg-[#080B10]">
+    <div className="bg-transparent">
       <section className="relative overflow-hidden">
         <div className="absolute inset-0">
           <Image
@@ -46,7 +46,7 @@ export default function ServicesPage() {
         </Container>
       </section>
 
-      <Section className="bg-[#0A0F16] border-y border-white/10">
+      <Section className="bg-transparent border-y border-white/10">
         <Container>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {services.map((service, index) => (

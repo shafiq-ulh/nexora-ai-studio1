@@ -23,7 +23,7 @@ const buildCopy = (formName: string, data: Record<string, unknown>) => {
 
   if (formName === 'consultation-booking') {
     return {
-      subject: 'Your consultation request — Nexora AI Studio',
+      subject: 'Your consultation request — Sylva Intelligence',
       heading: `Thanks, ${name}.`,
       intro:
         'We received your consultation request and will confirm your preferred date and time within 24–48 hours.',
@@ -32,7 +32,7 @@ const buildCopy = (formName: string, data: Record<string, unknown>) => {
   }
 
   return {
-    subject: 'Your project inquiry — Nexora AI Studio',
+    subject: 'Your project inquiry — Sylva Intelligence',
     heading: `Thanks, ${name}.`,
     intro:
       'We received your project inquiry and will review the details carefully. Expect a reply within 24–48 hours.',

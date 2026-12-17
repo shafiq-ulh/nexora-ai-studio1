@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { createPageMetadata } from '@/config/metadata';
 
 export const metadata = createPageMetadata({
-  title: 'Process | Nexora AI Studio',
+  title: 'Process | Sylva Intelligence',
   description:
     'Our clear, founder-led process for delivering websites, AI automation and custom tools — from discovery to launch and support.',
   path: '/process',

@@ -8,7 +8,7 @@ import { testimonials } from '@/config/testimonials';
 
 export function Testimonials({ compact = false }: { compact?: boolean }) {
   return (
-    <Section className={compact ? 'border-y border-white/10 bg-[#0A0F16]' : ''}>
+    <Section className={compact ? 'border-y border-white/10 bg-transparent' : ''}>
       <Container>
         <div className="text-center mb-14 max-w-2xl mx-auto">
           <p className="text-xs uppercase tracking-[0.3em] text-gold mb-5">Client feedback</p>

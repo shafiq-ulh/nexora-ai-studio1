@@ -41,7 +41,7 @@ const skills = {
 
 export default function AboutPage() {
   return (
-    <div className="bg-[#080B10]">
+    <div className="bg-transparent">
       <Section className="relative overflow-hidden">
         <div className="absolute top-0 right-0 w-1/2 h-full bg-gold/5 blur-[130px] pointer-events-none" />
         <Container className="grid lg:grid-cols-2 gap-16 items-center relative">
@@ -58,7 +58,7 @@ export default function AboutPage() {
             <p className="text-[#A2A9B3] text-lg mb-6 leading-relaxed">
               Hello, I&apos;m{' '}
               <span className="text-white font-medium">{siteConfig.founderName}</span>, the
-              independent founder behind Nexora AI Studio.
+              independent founder behind Sylva Intelligence.
             </p>
             <p className="text-[#A2A9B3] text-lg mb-8 leading-relaxed">{siteConfig.founderBio}</p>
             <div className="flex flex-wrap gap-4">
@@ -119,12 +119,12 @@ export default function AboutPage() {
         </Container>
       </Section>
 
-      <Section className="bg-[#0A0F16] border-y border-white/10">
+      <Section className="bg-transparent border-y border-white/10">
         <Container>
           <div className="text-center mb-16 max-w-2xl mx-auto">
             <p className="text-xs uppercase tracking-[0.3em] text-gold mb-5">Philosophy</p>
             <h2 className="text-3xl md:text-5xl font-serif mb-4">What I Believe In</h2>
-            <p className="text-[#A2A9B3]">The principles guiding every project at Nexora.</p>
+            <p className="text-[#A2A9B3]">The principles guiding every project at Sylva.</p>
           </div>
           <div className="grid md:grid-cols-2 gap-6">
             {values.map((value, i) => (

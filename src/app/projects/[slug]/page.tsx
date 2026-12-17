@@ -16,11 +16,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const project = getProjectBySlug(slug);
   if (!project) return {};
   return {
-    title: `${project.title} | Nexora AI Studio`,
+    title: `${project.title} | Sylva Intelligence`,
     description: project.description,
     alternates: { canonical: `/projects/${project.slug}` },
     openGraph: {
-      title: `${project.title} | Nexora AI Studio`,
+      title: `${project.title} | Sylva Intelligence`,
       description: project.description,
       url: `/projects/${project.slug}`,
     },
@@ -40,7 +40,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
   const related = projectsWithCaseStudy.filter((item) => item.slug !== project.slug).slice(0, 2);
 
   return (
-    <div className="bg-[#080B10]">
+    <div className="bg-transparent">
       <Section className="relative overflow-hidden">
         <div className="absolute top-0 right-0 w-1/2 h-full bg-gold/5 blur-[130px] pointer-events-none" />
         <Container className="relative">
@@ -84,7 +84,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         </Container>
       </Section>
 
-      <Section className="bg-[#0A0F16] border-y border-white/10">
+      <Section className="bg-transparent border-y border-white/10">
         <Container className="grid lg:grid-cols-12 gap-12">
           <div className="lg:col-span-8 space-y-10">
             {[

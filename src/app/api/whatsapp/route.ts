@@ -93,10 +93,17 @@ const handleOwnerCommand = async (msg: InboundMessage, owner: string): Promise<v
 };
 
 const handleCustomerMessage = async (msg: InboundMessage): Promise<void> => {
+  console.log('[wa-debug] 1. handleCustomerMessage started for:', maskPhone(msg.from));
   const key = normalizePhone(msg.from);
-  let state = await getConversation(key);
 
-  if (isDuplicateMessage(state, msg.id)) return;
+  console.log('[wa-debug] 2. fetching conversation state...');
+  let state = await getConversation(key);
+  console.log('[wa-debug] 3. state fetched successfully, mode:', state.mode);
+
+  if (isDuplicateMessage(state, msg.id)) {
+    console.log('[wa-debug] duplicate message, skipping');
+    return;
+  }
 
   state = rememberMessage(state, msg.id);
   state = autoResume(state);
@@ -113,11 +120,13 @@ const handleCustomerMessage = async (msg: InboundMessage): Promise<void> => {
   }
 
   if (state.mode === 'human') {
+    console.log('[wa-debug] in human mode, skipping bot reply');
     await saveConversation(key, state);
     return;
   }
 
   if (!hasText) {
+    console.log('[wa-debug] non-text message received');
     if (NUDGE_TYPES.has(msg.type)) {
       await sendWhatsAppText(
         msg.from,
@@ -129,6 +138,7 @@ const handleCustomerMessage = async (msg: InboundMessage): Promise<void> => {
   }
 
   if (wantsHuman(msg.text)) {
+    console.log('[wa-debug] human handoff requested');
     state = { ...state, mode: 'human', handoffRequestedAt: Date.now(), takenOverAt: Date.now() };
     await saveConversation(key, state);
     await sendWhatsAppText(
@@ -141,9 +151,12 @@ const handleCustomerMessage = async (msg: InboundMessage): Promise<void> => {
     return;
   }
 
+  console.log('[wa-debug] 4. calling Groq assistant reply...');
   const result = await generateAssistantReply(state.history);
+  console.log('[wa-debug] 5. Groq response received, ok:', result.ok);
 
   if (!result.ok) {
+    console.error('[wa-debug] Groq reply failed with error:', result.error);
     await saveConversation(key, state);
     await sendWhatsAppText(
       msg.from,
@@ -155,6 +168,7 @@ const handleCustomerMessage = async (msg: InboundMessage): Promise<void> => {
   const latest = await getConversation(key);
 
   if (latest.mode === 'human') {
+    console.log('[wa-debug] switched to human mode mid-flight');
     await saveConversation(key, {
       ...state,
       mode: 'human',
@@ -164,7 +178,9 @@ const handleCustomerMessage = async (msg: InboundMessage): Promise<void> => {
     return;
   }
 
+  console.log('[wa-debug] 6. sending WhatsApp reply back to user...');
   const sent = await sendWhatsAppText(msg.from, result.reply);
+  console.log('[wa-debug] 7. send result:', sent);
 
   if (sent) {
     state = {
@@ -176,6 +192,7 @@ const handleCustomerMessage = async (msg: InboundMessage): Promise<void> => {
   }
 
   await saveConversation(key, state);
+  console.log('[wa-debug] 8. message handled successfully');
 };
 
 export async function GET(request: Request) {
@@ -196,6 +213,7 @@ export async function POST(request: Request) {
   const signature = request.headers.get('x-hub-signature-256');
 
   if (!verifyWebhookSignature(rawBody, signature)) {
+    console.error('[wa-debug] Signature verification failed');
     return new Response('Invalid signature', { status: 401 });
   }
 
@@ -209,6 +227,7 @@ export async function POST(request: Request) {
 
   const owner = normalizePhone(process.env.WHATSAPP_OWNER_NUMBER || '');
   const messages = extractMessages(payload);
+  console.log('[wa-debug] POST received messages count:', messages.length);
 
   for (const msg of messages) {
     try {
@@ -218,7 +237,7 @@ export async function POST(request: Request) {
         await handleCustomerMessage(msg);
       }
     } catch (error) {
-      console.error('[whatsapp] Failed to handle message:', error);
+      console.error('[whatsapp] CRITICAL_ERROR_IN_HANDLER:', error);
     }
   }
 

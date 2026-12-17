@@ -48,7 +48,7 @@ export const Footer = () => {
       <div className="hairline absolute top-0 left-0 right-0" />
       <div className="pointer-events-none absolute -bottom-40 left-1/2 h-[30rem] w-[30rem] -translate-x-1/2 rounded-full bg-gold/[0.05] blur-[140px]" />
       <div className="pointer-events-none absolute -top-24 right-0 text-[16rem] font-serif leading-none text-white/[0.02] select-none">
-        N
+        S
       </div>
 
       <div className="relative max-w-7xl mx-auto px-6 md:px-12 lg:px-24">
@@ -127,7 +127,7 @@ export const Footer = () => {
               </li>
               <li>
                 <a
-                  href={`https://wa.me/${siteConfig.whatsappNumber}`}
+                  href={`https://wa.me/${siteConfig.personalWhatsAppNumber}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-gold transition-colors"

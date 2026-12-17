@@ -79,7 +79,7 @@ export default function HomePage() {
         <div className="absolute bottom-10 -right-24 w-96 h-96 bg-secondary-accent/10 blur-[130px] rounded-full" />
 
         <Container className="relative z-10 pt-10 pb-24">
-          <motion.div
+  <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
@@ -132,8 +132,8 @@ export default function HomePage() {
       </section>
 
       {/* MARQUEE */}
-      <div className="py-8 bg-[#0A0F16] border-y border-white/10 overflow-hidden whitespace-nowrap">
-        <motion.div
+      <div className="py-8 bg-transparent border-y border-white/10 overflow-hidden whitespace-nowrap">
+<motion.div
           animate={{ x: [0, -1000] }}
           transition={{ repeat: Infinity, duration: 22, ease: 'linear' }}
           className="flex gap-10 items-center text-xs tracking-[0.25em] uppercase text-[#A2A9B3]/60 font-medium"
@@ -156,7 +156,7 @@ export default function HomePage() {
       {/* INTRODUCTION */}
       <Section className="relative">
         <Container className="grid lg:grid-cols-2 gap-16 items-center">
-          <motion.div
+  <motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
@@ -186,11 +186,11 @@ export default function HomePage() {
               ))}
             </div>
             <Button variant="outline" href="/about" className="flex items-center gap-2">
-              Discover Nexora <ArrowUpRight size={16} />
+              Discover Sylva <ArrowUpRight size={16} />
             </Button>
           </motion.div>
 
-          <motion.div
+  <motion.div
             initial={{ opacity: 0, scale: 0.94 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
@@ -220,7 +220,7 @@ export default function HomePage() {
       </Section>
 
       {/* SERVICES */}
-      <Section className="relative bg-[#0A0F16] border-y border-white/10 overflow-hidden">
+      <Section className="relative bg-transparent border-y border-white/10 overflow-hidden">
         <div className="pointer-events-none absolute top-0 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-gold/[0.05] blur-[130px]" />
         <Container className="relative">
           <div className="text-center mb-16 max-w-2xl mx-auto">
@@ -233,7 +233,7 @@ export default function HomePage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {services.map((service, index) => (
-              <motion.div
+      <motion.div
                 key={service.slug}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -270,7 +270,7 @@ export default function HomePage() {
         </Container>
       </Section>
 
-      {/* WHY NEXORA */}
+      {/* WHY SYLVA */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0">
           <Image
@@ -287,7 +287,7 @@ export default function HomePage() {
         <Container className="relative py-24">
           <div className="grid lg:grid-cols-12 gap-12 items-start">
             <div className="lg:col-span-5">
-              <p className="text-xs uppercase tracking-[0.3em] text-gold mb-5">Why Nexora</p>
+              <p className="text-xs uppercase tracking-[0.3em] text-gold mb-5">Why Sylva</p>
               <h2 className="text-4xl md:text-5xl font-serif leading-tight mb-6 text-balance">
                 A studio built on <span className="gold-text">substance.</span>
               </h2>
@@ -298,7 +298,7 @@ export default function HomePage() {
             </div>
             <div className="lg:col-span-7 grid sm:grid-cols-2 gap-5">
               {principles.map((principle, i) => (
-                <motion.div
+<motion.div
                   key={principle.title}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -317,7 +317,7 @@ export default function HomePage() {
       </section>
 
       {/* CAPABILITIES */}
-      <div className="border-y border-white/10 bg-[#0A0F16] py-10 overflow-hidden">
+      <div className="border-y border-white/10 bg-transparent py-10 overflow-hidden">
         <Container>
           <div className="flex flex-col lg:flex-row lg:items-center gap-6">
             <p className="text-[10px] uppercase tracking-[0.3em] text-[#A2A9B3] shrink-0">
@@ -353,7 +353,7 @@ export default function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-b from-[#080B10] via-[#080B10]/90 to-[#060810]" />
         </div>
         <Container className="relative py-24 text-center">
-          <motion.div
+  <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}

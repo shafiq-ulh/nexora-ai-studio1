@@ -21,11 +21,11 @@ export async function generateMetadata({
   const service = getServiceBySlug(slug);
   if (!service) return {};
   return {
-    title: `${service.title} | Nexora AI Studio`,
+    title: `${service.title} | Sylva Intelligence`,
     description: service.description,
     alternates: { canonical: `/services/${service.slug}` },
     openGraph: {
-      title: `${service.title} | Nexora AI Studio`,
+      title: `${service.title} | Sylva Intelligence`,
       description: service.description,
       url: `/services/${service.slug}`,
     },
@@ -47,7 +47,7 @@ export default async function ServiceDetailPage({
   const related = services.filter((s) => s.slug !== service.slug).slice(0, 3);
 
   return (
-    <div className="bg-[#080B10]">
+    <div className="bg-transparent">
       <section className="relative overflow-hidden">
         <div className="absolute inset-0">
           <Image
@@ -105,7 +105,7 @@ export default async function ServiceDetailPage({
         </Container>
       </section>
 
-      <Section className="bg-[#0A0F16] border-y border-white/10">
+      <Section className="bg-transparent border-y border-white/10">
         <Container className="grid lg:grid-cols-12 gap-12">
           <div className="lg:col-span-5">
             <p className="text-xs uppercase tracking-[0.3em] text-gold mb-5">What we deliver</p>

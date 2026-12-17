@@ -5,7 +5,7 @@ import { faqs } from '@/config/faq';
 
 export function FAQ() {
   return (
-    <Section className="bg-[#0A0F16] border-y border-white/10">
+    <Section className="bg-transparent border-y border-white/10">
       <Container className="max-w-3xl">
         <div className="text-center mb-12">
           <p className="text-xs uppercase tracking-[0.3em] text-gold mb-5">FAQ</p>

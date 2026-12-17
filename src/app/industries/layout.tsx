@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import { createPageMetadata } from '@/config/metadata';
 
 export const metadata = createPageMetadata({
-  title: 'Industries | Nexora AI Studio',
+  title: 'Industries | Sylva Intelligence',
   description:
-    'How Nexora AI Studio applies websites, AI chatbots and automation across restaurants, retail, healthcare, real estate and more.',
+    'How Sylva Intelligence applies websites, AI chatbots and automation across restaurants, retail, healthcare, real estate and more.',
   path: '/industries',
 });
 

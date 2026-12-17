@@ -1,12 +1,12 @@
 "use client";
 
 import React from 'react';
-  import { motion } from 'framer-motion';
-  import { siteConfig } from '@/config/siteConfig';
+import { motion } from 'framer-motion';
+import { siteConfig } from '@/config/siteConfig';
 
 export const WhatsAppButton = () => {
   const message = encodeURIComponent(
-    "Hello Nexora AI Studio, I'm interested in discussing a digital or AI solution for my business."
+    "Hello Sylva Intelligence, I'm interested in discussing a digital or AI solution for my business."
   );
   const whatsappUrl = `https://wa.me/${siteConfig.whatsappNumber}?text=${message}`;
 

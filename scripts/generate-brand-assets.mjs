@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = process.cwd();
-const src = path.join(root, 'public', 'logos', 'nexora-mark-source.png');
+const src = path.join(root, 'public', 'logos', 'sylva-mark-source.png');
 const logoDir = path.join(root, 'public', 'logos');
 const appDir = path.join(root, 'src', 'app');
 
@@ -119,7 +119,7 @@ const makeTransparentSquare = async (padRatio, size) => {
 
 for (const size of [512, 256]) {
   const buffer = await makeTransparentSquare(0.06, size);
-  await writeFile(path.join(logoDir, `nexora-mark-${size}.png`), buffer);
+  await writeFile(path.join(logoDir, `sylva-mark-${size}.png`), buffer);
 }
 
 const makeOpaqueIcon = async (size) => {

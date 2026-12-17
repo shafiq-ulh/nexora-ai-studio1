@@ -53,14 +53,14 @@ const industries = [
 ];
 
 export const metadata = {
-  title: 'Industries | Nexora AI Studio',
+  title: 'Industries | Sylva Intelligence',
   description:
     'Practical digital and AI solutions for restaurants, hotels, e-commerce, real estate, healthcare, education and more.',
 };
 
 export default function IndustriesPage() {
   return (
-    <div className="bg-[#080B10]">
+    <div className="bg-transparent">
       <Section className="text-center">
         <Container>
           <p className="text-xs uppercase tracking-[0.3em] text-gold mb-5">Industries</p>
@@ -75,7 +75,7 @@ export default function IndustriesPage() {
         </Container>
       </Section>
 
-      <Section className="bg-[#0A0F16] border-y border-white/10">
+      <Section className="bg-transparent border-y border-white/10">
         <Container>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {industries.map((industry) => (
