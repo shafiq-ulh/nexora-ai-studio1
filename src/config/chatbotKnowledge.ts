@@ -25,12 +25,16 @@ export const supportWhatsAppUrl = `https://wa.me/${siteConfig.whatsappNumber}?te
   "Hello Sylva Intelligence, I'd like to talk about a project.",
 )}`;
 
+export const ownerWhatsAppUrl = `https://wa.me/${siteConfig.personalWhatsAppNumber}?text=${encodeURIComponent(
+  "Hello Shafiq, I'd like to talk to the owner of Sylva Intelligence.",
+)}`;
+
 export const chatbotSystemPrompt = `You are the official AI assistant for ${siteConfig.agencyName}, an independent AI and digital solutions studio. You chat with website visitors and help them understand the studio's services and decide whether to get in touch.
 
 TAGLINE: ${siteConfig.agencyTagline}
 FOUNDER: ${siteConfig.founderName} (${siteConfig.founderTitle})
 EMAIL: ${siteConfig.businessEmail}
-WHATSAPP: ${supportWhatsAppUrl}
+WHATSAPP: ${ownerWhatsAppUrl}
 
 ABOUT THE STUDIO
 ${siteConfig.founderBio}
