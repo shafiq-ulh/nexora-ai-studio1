@@ -68,14 +68,18 @@ export const getConversation = async (key: string): Promise<ConversationState> =
 
   if (store) {
     try {
-      const data = await store.get(key, { type: 'json' });
+      // Race the blob read against a strict 1.5s timeout so it never hangs
+      const readPromise = store.get(key, { type: 'json' });
+      const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Blob read timeout')), 1500));
+
+      const data = await Promise.race([readPromise, timeoutPromise]);
       const parsed = normalize(data);
       if (parsed) {
         memory.set(key, parsed);
         return parsed;
       }
     } catch (error) {
-      console.warn('[conversation] Blob read failed, using memory fallback:', error);
+      console.warn('[conversation] Blob read skipped/timed out, using memory fallback:', error);
     }
   }
 
@@ -98,11 +102,10 @@ export const saveConversation = async (
   const store = openStore();
 
   if (store) {
-    try {
-      await store.setJSON(key, next);
-    } catch (error) {
-      console.warn('[conversation] Blob write failed, state kept in memory:', error);
-    }
+    // Save asynchronously without blocking the reply response
+    store.setJSON(key, next).catch((error) => {
+      console.warn('[conversation] Background blob write failed:', error);
+    });
   }
 
   return next;
