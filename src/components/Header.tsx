@@ -13,6 +13,7 @@ const navLinks = [
   { name: 'Services', href: '/services' },
   { name: 'Industries', href: '/industries' },
   { name: 'Process', href: '/process' },
+  { name: 'Reviews', href: '/reviews' },
   { name: 'About', href: '/about' },
   { name: 'Projects', href: '/projects' },
 ];
