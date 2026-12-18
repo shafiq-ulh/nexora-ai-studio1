@@ -67,6 +67,31 @@ const buildHtml = (heading: string, intro: string, outro: string) => `
 </div>
 `;
 
+/**
+ * Append the submission to the Google Sheets lead tracker. Skipped silently
+ * when LEAD_SHEET_URL is not set, so the function works before and after the
+ * sheet is wired up.
+ */
+const postToLeadSheet = async (
+  formName: string,
+  data: Record<string, unknown>,
+): Promise<void> => {
+  const sheetUrl = process.env.LEAD_SHEET_URL;
+  if (!sheetUrl) return;
+
+  const payload: Record<string, unknown> = {
+    form_name: formName,
+    submitted_at: new Date().toISOString(),
+    ...data,
+  };
+
+  await fetch(sheetUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+  });
+};
+
 /** Forward the full submission to the owner as a permanent email record. */
 const sendOwnerRecord = async (
   transporter: ReturnType<typeof nodemailer.createTransport>,
@@ -118,7 +143,15 @@ export async function handler(event: NetlifyEvent) {
       auth: { user, pass },
     });
 
-    // 1) Owner record: forward the whole submission to the business inbox.
+    // 1) Lead sheet: append the submission to the Google Sheets tracker
+    //    (skipped silently until LEAD_SHEET_URL is set).
+    try {
+      await postToLeadSheet(formName, data);
+    } catch (error) {
+      console.error('Lead sheet append failed:', error);
+    }
+
+    // 2) Owner record: forward the whole submission to the business inbox.
     //    Failure here must not block the visitor auto-response below.
     try {
       await sendOwnerRecord(transporter, user, formName, data);
