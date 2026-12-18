@@ -7,6 +7,7 @@ export type ConversationState = {
   mode: ConversationMode;
   history: AssistantMessage[];
   recentMessageIds: string[];
+  pendingMessageIds: string[];
   updatedAt: number;
   handoffRequestedAt?: number;
   takenOverAt?: number;
@@ -15,6 +16,8 @@ export type ConversationState = {
 const STORE_NAME = 'whatsapp-conversations';
 const MAX_HISTORY = 12;
 const MAX_RECENT_IDS = 20;
+const MAX_PENDING_IDS = 5;
+const CLAIM_WRITE_TIMEOUT_MS = 1500;
 
 const memory = new Map<string, ConversationState>();
 
@@ -22,6 +25,7 @@ export const createConversation = (): ConversationState => ({
   mode: 'bot',
   history: [],
   recentMessageIds: [],
+  pendingMessageIds: [],
   updatedAt: Date.now(),
 });
 
@@ -43,11 +47,15 @@ const normalize = (value: unknown): ConversationState | null => {
   const recentMessageIds = Array.isArray(raw.recentMessageIds)
     ? raw.recentMessageIds.filter((id): id is string => typeof id === 'string')
     : [];
+  const pendingMessageIds = Array.isArray(raw.pendingMessageIds)
+    ? raw.pendingMessageIds.filter((id): id is string => typeof id === 'string')
+    : [];
 
   return {
     mode,
     history: history.slice(-MAX_HISTORY),
     recentMessageIds: recentMessageIds.slice(-MAX_RECENT_IDS),
+    pendingMessageIds: pendingMessageIds.slice(-MAX_PENDING_IDS),
     updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now(),
     handoffRequestedAt:
       typeof raw.handoffRequestedAt === 'number' ? raw.handoffRequestedAt : undefined,
@@ -94,6 +102,7 @@ export const saveConversation = async (
     ...state,
     history: state.history.slice(-MAX_HISTORY),
     recentMessageIds: state.recentMessageIds.slice(-MAX_RECENT_IDS),
+    pendingMessageIds: state.pendingMessageIds.slice(-MAX_PENDING_IDS),
     updatedAt: Date.now(),
   };
 
@@ -112,9 +121,54 @@ export const saveConversation = async (
 };
 
 export const isDuplicateMessage = (state: ConversationState, messageId: string): boolean =>
-  state.recentMessageIds.includes(messageId);
+  state.recentMessageIds.includes(messageId) || state.pendingMessageIds.includes(messageId);
 
-export const rememberMessage = (state: ConversationState, messageId: string): ConversationState => ({
+export const rememberMessage = (
+  state: ConversationState,
+  messageId: string,
+): ConversationState => ({
   ...state,
   recentMessageIds: [...state.recentMessageIds, messageId].slice(-MAX_RECENT_IDS),
+  pendingMessageIds: state.pendingMessageIds.filter((id) => id !== messageId),
 });
+
+/**
+ * Reserve a message id before any async work happens, and persist that
+ * reservation. Returns claimed: false when the id is already known (recently
+ * handled or claimed by another in-flight handler), so the caller must skip
+ * it. When Blob writes fail or time out we fall back to an in-memory claim,
+ * which still protects against retries within the same instance.
+ */
+export const claimMessage = async (
+  key: string,
+  messageId: string,
+): Promise<{ state: ConversationState; claimed: boolean }> => {
+  const state = await getConversation(key);
+
+  if (isDuplicateMessage(state, messageId)) {
+    return { state, claimed: false };
+  }
+
+  const next: ConversationState = {
+    ...state,
+    pendingMessageIds: [...state.pendingMessageIds, messageId].slice(-MAX_PENDING_IDS),
+    updatedAt: Date.now(),
+  };
+
+  const store = openStore();
+
+  if (store) {
+    try {
+      const writePromise = store.setJSON(key, next);
+      const timeout = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Blob write timeout')), CLAIM_WRITE_TIMEOUT_MS),
+      );
+      await Promise.race([writePromise, timeout]);
+    } catch (error) {
+      console.warn('[conversation] Blob claim write failed, using memory fallback:', error);
+    }
+  }
+
+  memory.set(key, next);
+  return { state: next, claimed: true };
+};

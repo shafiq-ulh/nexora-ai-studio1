@@ -1,7 +1,7 @@
 import { generateAssistantReply } from '@/lib/assistant';
 import {
+  claimMessage,
   getConversation,
-  isDuplicateMessage,
   rememberMessage,
   saveConversation,
   type ConversationState,
@@ -94,13 +94,17 @@ const handleOwnerCommand = async (msg: InboundMessage, owner: string): Promise<v
 
 const handleCustomerMessage = async (msg: InboundMessage): Promise<void> => {
   const key = normalizePhone(msg.from);
-  let state = await getConversation(key);
 
-  if (isDuplicateMessage(state, msg.id)) {
+  // Reserve this message id before any async work, and persist the claim, so a
+  // webhook retry for the same delivery can't slip past the dedupe and double
+  // the reply (Meta retries are what caused the "replies out of the blue").
+  const { state: claimed, claimed: isClaimed } = await claimMessage(key, msg.id);
+
+  if (!isClaimed) {
     return;
   }
 
-  state = rememberMessage(state, msg.id);
+  let state = rememberMessage(claimed, msg.id);
   state = autoResume(state);
 
   const hasText = msg.type === 'text' && msg.text.length > 0;
@@ -143,7 +147,7 @@ const handleCustomerMessage = async (msg: InboundMessage): Promise<void> => {
     return;
   }
 
-  const result = await generateAssistantReply(state.history);
+  const result = await generateAssistantReply(state.history, 'whatsapp');
 
   if (!result.ok) {
     console.error('[whatsapp] Groq reply failed with error:', result.error);

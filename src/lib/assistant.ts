@@ -1,4 +1,4 @@
-import { chatbotSystemPrompt } from '@/config/chatbotKnowledge';
+import { chatbotSystemPrompt, whatsappSystemPrompt } from '@/config/chatbotKnowledge';
 
 export type AssistantMessage = {
   role: 'user' | 'assistant';
@@ -29,7 +29,10 @@ export const cleanReply = (text: string): string =>
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 
-export async function generateAssistantReply(messages: AssistantMessage[]): Promise<AssistantResult> {
+export async function generateAssistantReply(
+  messages: AssistantMessage[],
+  channel: 'web' | 'whatsapp' = 'web',
+): Promise<AssistantResult> {
   const apiKey = process.env.GROQ_API_KEY;
 
   if (!apiKey) {
@@ -38,6 +41,7 @@ export async function generateAssistantReply(messages: AssistantMessage[]): Prom
   }
 
   const model = process.env.GROQ_MODEL || DEFAULT_MODEL;
+  const systemPrompt = channel === 'whatsapp' ? whatsappSystemPrompt : chatbotSystemPrompt;
 
   try {
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -50,7 +54,7 @@ export async function generateAssistantReply(messages: AssistantMessage[]): Prom
         model,
         temperature: 0.4,
         max_tokens: 700,
-        messages: [{ role: 'system', content: chatbotSystemPrompt }, ...messages],
+        messages: [{ role: 'system', content: systemPrompt }, ...messages],
       }),
     });
 
