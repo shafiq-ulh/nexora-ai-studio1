@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/contact/inquiry`, lastModified, changeFrequency: 'yearly', priority: 0.7 },
     { url: `${base}/book-consultation`, lastModified, changeFrequency: 'yearly', priority: 0.7 },
     { url: `${base}/privacy-policy`, lastModified, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${base}/reviews`, lastModified, changeFrequency: 'monthly', priority: 0.8 },
   ];
 
   const serviceRoutes: MetadataRoute.Sitemap = services.map((service) => ({
