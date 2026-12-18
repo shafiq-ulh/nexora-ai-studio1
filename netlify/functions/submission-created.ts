@@ -162,9 +162,6 @@ const sendOwnerRecord = async (
 
 export async function handler(event: NetlifyEvent) {
   try {
-    // TEMP diagnostic: confirm the exact event body shape from Netlify.
-    console.log('[submission-created] RAW BODY:', JSON.stringify(event.body));
-
     const user = process.env.GMAIL_USER;
     const pass = process.env.GMAIL_APP_PASSWORD;
 

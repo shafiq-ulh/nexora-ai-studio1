@@ -91,6 +91,33 @@ npm run dev        # http://localhost:3000
   (`1557006430…3655`). If a future deploy fails with "Exposed secrets detected", look for a
   new long digit/token string in `handoff.md` or committed config.
 - [ ] **Pending:** Replace `public/videos/intro.mp4` with the new Sylva video when ready.
+- [x] Lead tracker live (2026-12-18, commits `b10b5c0`/`dbe0dd4`/`d0ecc4c`): every
+  form submission is appended to the "Sylva Leads" Google Sheet (via `LEAD_SHEET_URL`
+  env var on Netlify) AND emailed to the owner inbox. Verified end-to-end with a
+  marked test submission.
+
+## Lead tracking (2026-12-18)
+
+Every website form submission (`project-inquiry`, `consultation-booking`) is recorded in
+three places, all automatic:
+
+1. **Netlify Forms dashboard** (Forms tab) — structured records, CSV export.
+2. **"Sylva Leads" Google Sheet** — a bound Apps Script `doPost` web app (deployed
+   from the user's other Google account, `shafitheflash@gmail.com`); the script's
+   `/exec` URL is stored on Netlify as `LEAD_SHEET_URL` (do not commit it to the repo).
+3. **Owner email** — `submission-created.ts` forwards the full submission to
+   `shafiqulh246@gmail.com` (or `OWNER_RECORD_EMAIL` if set) as a plain-text record.
+
+Notes:
+- The `submission-created` function is triggered by its reserved filename
+  (Netlify's form-submissions event) and receives fields **flat at the top level**
+  of the JSON body (plus a `form-name` key), not nested under `data` — the
+  `extractSubmission()` helper in `netlify/functions/submission-created.ts`
+  handles both shapes.
+- If the sheet stops receiving rows, check: (a) the Apps Script deployment still
+  exists (Deploy → Manage deployments), (b) `LEAD_SHEET_URL` is still set
+  (`netlify env:list`).
+- Keep the `/exec` URL private — it is an unauthenticated write endpoint.
 
 ## WhatsApp bot — LIVE (2026-12-17), hardening (2026-12-18)
 
