@@ -2,7 +2,7 @@
 
 Living handoff doc so work can stop and resume on any day. Read this first.
 
-Last updated: 2026-12-17
+Last updated: 2026-12-18
 
 ## Goal
 
@@ -43,7 +43,8 @@ ChatWidget (client)  →  POST /api/chat (server route)
 
 4. **WhatsApp Bot - LIVE (2026-12-17):**
    - The bot is now LIVE and auto-replying on the 031 number (`+923469748031`)
-   - Production WhatsApp Business API account (Phone Number ID `1557006430823655`) with System User token set on Netlify
+   - Production WhatsApp Business API account (Phone Number ID `1557006430…3655`,
+     found in Meta Business Manager → API Setup) with System User token set on Netlify
    - Fixed Blobs-hang issue in `conversationStore.ts` with read timeout + non-blocking writes
    - All debug logs removed from WhatsApp route
    - Auto-reply confirmed working: messaging 031 from 071 triggers bot response and handoff to personal number when needed
@@ -84,18 +85,33 @@ npm run dev        # http://localhost:3000
 - [x] Split WhatsApp numbers (bot vs. personal)
 - [x] Temporary `[wa]` debug logs removed from WhatsApp route
 - [x] Lint + build passing successfully (2026-12-17: fixed duplicate `personalWhatsAppNumber` key that broke the build)
+- [x] Fixed self-link leak + double-reply on WhatsApp bot (2026-12-18, commit `76b3cfc`)
+- [x] Pushed + deployed (2026-12-18). Note: deploys `26a308c` and `76b3cfc` initially failed
+  Netlify's secret scanner on the 16-digit phone number ID in this file; it is now masked
+  (`1557006430…3655`). If a future deploy fails with "Exposed secrets detected", look for a
+  new long digit/token string in `handoff.md` or committed config.
 - [ ] **Pending:** Replace `public/videos/intro.mp4` with the new Sylva video when ready.
-- [ ] **Pending:** Commit + push to GitHub (auto-deploys to Netlify). Working tree is clean and verified; untracked `public/videos/Scree Records/` (old test recording) is gitignored.
 
-## WhatsApp bot — LIVE (2026-12-17)
+## WhatsApp bot — LIVE (2026-12-17), hardening (2026-12-18)
 
 The bot code is already built and deployed (webhook, Groq assistant, history, dedupe, handoff). What's missing was the Meta-side plumbing, which is now complete. The bot is active and auto-replying on the 031 number (`+923469748031`):
 
-- Production WhatsApp Business API account (Phone Number ID `1557006430823655`)
+- Production WhatsApp Business API account (Phone Number ID `1557006430…3655`)
 - System User token set on Netlify with `whatsapp_business_messaging` + `whatsapp_business_management` scopes
 - Blobs-hang fix implemented in `conversationStore.ts` with 1.5s timeout + non-blocking writes
 - Auto-reply confirmed working: messaging 031 from 071 triggers bot response and handoff to personal number when needed
 - No more "Permission for this action was denied...[Data Exfiltration]" errors (Netlify env permissions updated)
 - All GitHub pushes trigger Netlify auto-deploy
+
+### Hardening (commit `76b3cfc`)
+
+Two customer-reported bugs fixed in this commit:
+
+1. **Bot pasted a `wa.me/…923469748031` link into every reply.** The system prompt handed the model a `wa.me` link, so it copied it into each message — even though the customer was *already* chatting with the bot on WhatsApp.
+   - Added a dedicated `whatsappSystemPrompt` (`src/config/chatbotKnowledge.ts`) that appends channel overrides: never offer/paste any URL or WhatsApp link; only mention the owner's direct number (`+92 341 9295071`, from `personalWhatsAppNumber`) when explicitly asked.
+   - `generateAssistantReply` now takes a `channel` arg (`'web' | 'whatsapp'`); web chat keeps the base prompt, the WhatsApp route uses the override.
+
+2. **Bot replied "out of the blue" / doubled messages.** Meta retries webhook deliveries with the same message id; the old dedupe only committed the id *after* replying, so a retry landing on a different function instance slipped through.
+   - Added `claimMessage` (`src/lib/conversationStore.ts`): reserves the message id and **persists it to Blobs before any async work**, with a `pendingMessageIds` window. `isDuplicateMessage` now checks both recent and pending; `rememberMessage` moves ids from pending to recent. Webhook retries are now skipped instead of double-replying.
 
 Cost note: test WABA is free but sends from Meta's 555 number, not 031 — so real customer clicks only hit the bot in production mode, which has a small per-number fee + per-conversation fees with free monthly tiers. "Free" holds at low volume, not literally $0.
