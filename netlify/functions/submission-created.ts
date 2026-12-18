@@ -5,9 +5,45 @@ type NetlifyEvent = {
   body: string | null;
 };
 
-type SubmissionPayload = {
-  form_name?: string;
-  data?: Record<string, unknown>;
+/**
+ * Netlify delivers the form-submissions event with the fields flat at the
+ * top level (plus a "form-name" key), not nested under "data". Some older
+ * payloads nest under "data" or wrap the whole thing. Extract both shapes
+ * defensively.
+ */
+const extractSubmission = (
+  body: string | null,
+): { formName: string; fields: Record<string, unknown> } => {
+  let raw = JSON.parse(body || '{}') as Record<string, unknown>;
+
+  // Unwrap known payload wrappers.
+  for (const wrapper of ['submission', 'payload', 'body']) {
+    if (raw[wrapper] && typeof raw[wrapper] === 'object') {
+      raw = raw[wrapper] as Record<string, unknown>;
+    }
+  }
+
+  const nested =
+    raw.data && typeof raw.data === 'object' ? (raw.data as Record<string, unknown>) : null;
+
+  const fields =
+    nested ??
+    Object.fromEntries(
+      Object.entries(raw).filter(
+        ([key]) =>
+          key !== 'form-name' &&
+          key !== 'form_name' &&
+          key !== 'id' &&
+          key !== 'site_id' &&
+          key !== 'created_at',
+      ),
+    );
+
+  let formName = 'unknown';
+  if (typeof raw.form_name === 'string' && raw.form_name) formName = raw.form_name;
+  else if (typeof raw['form-name'] === 'string' && raw['form-name']) formName = raw['form-name'];
+
+  return { formName, fields };
 };
 
 const escapeHtml = (value: string) =>
@@ -126,6 +162,9 @@ const sendOwnerRecord = async (
 
 export async function handler(event: NetlifyEvent) {
   try {
+    // TEMP diagnostic: confirm the exact event body shape from Netlify.
+    console.log('[submission-created] RAW BODY:', JSON.stringify(event.body));
+
     const user = process.env.GMAIL_USER;
     const pass = process.env.GMAIL_APP_PASSWORD;
 
@@ -134,9 +173,7 @@ export async function handler(event: NetlifyEvent) {
       return { statusCode: 200, body: 'skipped: missing credentials' };
     }
 
-    const payload = JSON.parse(event.body || '{}') as SubmissionPayload;
-    const formName = payload.form_name || 'unknown';
-    const data = payload.data || {};
+    const { formName, fields: data } = extractSubmission(event.body);
 
     const transporter = nodemailer.createTransport({
       service: 'gmail',
