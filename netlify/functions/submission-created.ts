@@ -67,6 +67,16 @@ const buildCopy = (formName: string, data: Record<string, unknown>) => {
     };
   }
 
+  if (formName === 'review-submission') {
+    return {
+      subject: 'Thanks for your review — Sylva Intelligence',
+      heading: `Thanks for the feedback, ${name}.`,
+      intro:
+        'Your review has been received. We read every review personally, verify the details of your project, and publish the best ones on our reviews page.',
+      outro: 'If you would like to update anything, simply reply to this email.',
+    };
+  }
+
   return {
     subject: 'Your project inquiry — Sylva Intelligence',
     heading: `Thanks, ${name}.`,
