@@ -67,6 +67,38 @@ const buildHtml = (heading: string, intro: string, outro: string) => `
 </div>
 `;
 
+/** Forward the full submission to the owner as a permanent email record. */
+const sendOwnerRecord = async (
+  transporter: ReturnType<typeof nodemailer.createTransport>,
+  user: string,
+  formName: string,
+  data: Record<string, unknown>,
+): Promise<void> => {
+  const to = process.env.OWNER_RECORD_EMAIL || siteConfig.businessEmail;
+
+  const prettify = (key: string) => key.replace(/([A-Z])/g, ' $1').trim();
+
+  const lines = Object.entries(data)
+    .filter(([key, value]) => key !== 'bot-field' && key !== 'form-name' && value !== '' && value != null)
+    .map(
+      ([key, value]) =>
+        `${prettify(key)}: ${Array.isArray(value) ? value.join(', ') : String(value)}`,
+    )
+    .join('\n');
+
+  const name =
+    typeof data.fullName === 'string' && data.fullName.trim()
+      ? data.fullName.trim()
+      : 'Unknown';
+
+  await transporter.sendMail({
+    from: `"${siteConfig.agencyName} Forms" <${user}>`,
+    to,
+    subject: `[${siteConfig.agencyName}] New ${formName} — ${name}`,
+    text: `New ${formName} submission (also stored in the Netlify Forms dashboard).\n\n${lines}`,
+  });
+};
+
 export async function handler(event: NetlifyEvent) {
   try {
     const user = process.env.GMAIL_USER;
@@ -80,6 +112,21 @@ export async function handler(event: NetlifyEvent) {
     const payload = JSON.parse(event.body || '{}') as SubmissionPayload;
     const formName = payload.form_name || 'unknown';
     const data = payload.data || {};
+
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: { user, pass },
+    });
+
+    // 1) Owner record: forward the whole submission to the business inbox.
+    //    Failure here must not block the visitor auto-response below.
+    try {
+      await sendOwnerRecord(transporter, user, formName, data);
+    } catch (error) {
+      console.error('Owner record email failed:', error);
+    }
+
+    // 2) Auto-response to the visitor.
     const email = typeof data.email === 'string' ? data.email.trim() : '';
 
     if (!email) {
@@ -88,11 +135,6 @@ export async function handler(event: NetlifyEvent) {
     }
 
     const { subject, heading, intro, outro } = buildCopy(formName, data);
-
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: { user, pass },
-    });
 
     await transporter.sendMail({
       from: `"${siteConfig.agencyName}" <${user}>`,
