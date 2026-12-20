@@ -245,9 +245,9 @@ export default function ProjectInquiryForm() {
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm text-[#A2A9B3]">Preferred Contact Method *</label>
-                    <div className="flex gap-4">
+                    <div className="flex flex-wrap gap-3">
                       {['Email', 'WhatsApp', 'Phone Call'].map((method) => (
-                        <label key={method} className="flex items-center gap-2 cursor-pointer p-3 border border-white/10 bg-[#080B10] hover:border-gold transition-colors">
+                        <label key={method} className="flex items-center gap-2 cursor-pointer px-3 py-2.5 border border-white/10 bg-[#080B10] hover:border-gold transition-colors">
                           <input type="radio" {...register('contactMethod')} value={method} className="accent-gold" />
                           <span className="text-sm">{method}</span>
                         </label>
