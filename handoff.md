@@ -90,7 +90,7 @@ npm run dev        # http://localhost:3000
   Netlify's secret scanner on the 16-digit phone number ID in this file; it is now masked
   (`1557006430…3655`). If a future deploy fails with "Exposed secrets detected", look for a
   new long digit/token string in `handoff.md` or committed config.
-- [ ] **Pending:** Replace `public/videos/intro.mp4` with the new Sylva video when ready.
+- [x] Intro video replaced with the new 16s Sylva ad (2026-12-20, commit `6a82619`).
 - [x] Lead tracker live (2026-12-18, commits `b10b5c0`/`dbe0dd4`/`d0ecc4c`): every
   form submission is appended to the "Sylva Leads" Google Sheet (via `LEAD_SHEET_URL`
   env var on Netlify) AND emailed to the owner inbox. Verified end-to-end with a
