@@ -4,7 +4,7 @@ export const siteConfig = {
   founderName: 'Shafiq Ullah',
   founderTitle: 'CEO / Founder',
   founderBio: 'I\'m passionate about modern web technologies, artificial intelligence, and building digital solutions that solve real business problems. My focus is helping businesses strengthen their online presence, simplify repetitive operations, and explore practical opportunities through AI and automation.',
-  founderPhoto: '/images/founder.jpg',
+  founderPhoto: '/images/founder.jpeg',
   logoMarkURL: '/logos/sylva-mark-256.png',
   businessEmail: 'shafiqulh246@gmail.com',
   whatsappNumber: '923469748031',
